@@ -286,4 +286,6 @@
   <string name="catalog_note">Component catalog · sample data · offline</string>
   <string name="auth_demo">Sign-in and registration demo</string>
   <string name="back_action">Back</string>
+    <string name="design_preview">Design preview</string>
+    <string name="login_check_fields">Enter a valid email and a password</string>
 </resources>

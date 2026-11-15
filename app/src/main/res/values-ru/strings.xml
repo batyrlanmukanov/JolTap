@@ -286,4 +286,6 @@
   <string name="catalog_note">Каталог компонентов · тестовые данные · без сервера</string>
   <string name="auth_demo">Демонстрация входа и регистрации</string>
   <string name="back_action">Назад</string>
+    <string name="design_preview">Проверка дизайна</string>
+    <string name="login_check_fields">Введи корректный email и пароль</string>
 </resources>

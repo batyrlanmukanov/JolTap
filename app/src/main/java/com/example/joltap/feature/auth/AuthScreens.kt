@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -46,17 +47,18 @@ import com.example.joltap.core.ui.*
 import com.example.joltap.core.i18n.*
 import com.example.joltap.data.demo.demoCities
 @Composable
-fun LoginScreen(dark: Boolean = isSystemInDarkTheme(), onRegister: () -> Unit = {}, onCatalog: () -> Unit = {}) {
+fun LoginScreen(onRegister: () -> Unit = {}, onSettings: () -> Unit = {}) {
     val strings = LocalUiStrings.current
-    val background = if (dark) Color(0xFF1B1916) else Color(0xFFF2EFE8)
-    val field = if (dark) Color(0xFF25221F) else Color.White
-    val ink = if (dark) Color(0xFFF8F2EA) else Color(0xFF181714)
-    val muted = if (dark) Color(0xFFC2B8AB) else Color(0xFF625F59)
-    val green = if (dark) Color(0xFF93B7A7) else Color(0xFF2C483D)
-    val red = if (dark) Color(0xFFFF9489) else Color(0xFFB3261E)
-    val errorBackground = if (dark) Color(0xFF39221F) else Color(0xFFFBECEA)
-    val scheme = if (dark) darkColorScheme(primary = green, error = red)
-        else lightColorScheme(primary = green, error = red)
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val palette = MaterialTheme.colorScheme
+    val background = palette.background
+    val field = palette.surface
+    val ink = palette.onBackground
+    val muted = palette.onSurfaceVariant
+    val green = palette.primary
+    val red = palette.error
+    val errorBackground = palette.errorContainer
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
@@ -76,7 +78,7 @@ fun LoginScreen(dark: Boolean = isSystemInDarkTheme(), onRegister: () -> Unit = 
                         .heightIn(min = availableHeight)
                         .padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = 16.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) { Text(strings[R.string.joltap], fontSize = 20.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f)); TextButton(onClick = onCatalog) { Text(strings[R.string.components]) } }
+                    Row(verticalAlignment = Alignment.CenterVertically) { Text(strings[R.string.joltap], fontSize = 20.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f)); TextButton(onClick = { focus.clearFocus(); keyboard?.hide(); onSettings() }, modifier = Modifier.testTag("settings")) { Text(strings[R.string.settings]) } }
                     Spacer(Modifier.height(36.dp))
                     Text(strings[R.string.welcome_back], fontSize = 36.sp, lineHeight = 42.sp,
                         letterSpacing = (-1).sp)
@@ -84,7 +86,7 @@ fun LoginScreen(dark: Boolean = isSystemInDarkTheme(), onRegister: () -> Unit = 
                     if (error) {
                         Surface(color = errorBackground, shape = RoundedCornerShape(12.dp)) {
                             Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                                Text(strings[R.string.incorrect_email_or_password], color = red, fontSize = 14.sp)
+                                Text(strings[R.string.login_check_fields], color = red, fontSize = 14.sp)
                                 Text(strings[R.string.check_your_details_and_try_again], color = muted, fontSize = 14.sp)
                             }
                         }
@@ -135,10 +137,15 @@ fun LoginScreen(dark: Boolean = isSystemInDarkTheme(), onRegister: () -> Unit = 
                     )
                     Spacer(Modifier.height(24.dp))
                     Button(
-                        onClick = { error = true },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                        onClick = {
+                            focus.clearFocus()
+                            keyboard?.hide()
+                            error = !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() || password.isBlank()
+                            if (!error) pendingAction = strings[R.string.sign_in]
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("sign_in"),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = green, contentColor = if (dark) background else Color.White
+                            containerColor = green, contentColor = palette.onPrimary
                         )
                     ) { Text(strings[R.string.sign_in]) }
                     Spacer(Modifier.weight(1f).heightIn(min = 24.dp))

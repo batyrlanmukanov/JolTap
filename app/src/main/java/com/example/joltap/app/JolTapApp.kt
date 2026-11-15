@@ -29,23 +29,36 @@ import java.util.Locale
  val dark = when(theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
  val localized = remember(context, configuration, language) { ContextThemeWrapper(context, R.style.Theme_JolTap).apply { applyOverrideConfiguration(Configuration(configuration).apply { setLocale(Locale.forLanguageTag(language)) }) } }
  val strings = remember(localized) { UiStrings(localized.resources) }
- var screen by rememberSaveable { mutableStateOf("catalog") }
- BackHandler(screen != "catalog") { screen = if(screen == "register") "login" else "catalog" }
+ var screen by rememberSaveable { mutableStateOf("login") }
+ var settingsOrigin by rememberSaveable { mutableStateOf("login") }
+ BackHandler(screen != "login") { screen = when(screen) { "settings" -> settingsOrigin; "catalog" -> "settings"; else -> "login" } }
  CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides localized.resources.configuration, LocalUiStrings provides strings, LocalPreferences provides prefs) {
+  SideEffect {
+   (context as? androidx.activity.ComponentActivity)?.let { activity ->
+    androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
+     isAppearanceLightStatusBars = !dark
+     isAppearanceLightNavigationBars = !dark
+    }
+   }
+  }
   JolTapPalette(dark) {
    when(screen) {
     "settings" -> Page {
-     TextButton({ screen = "catalog" }) { Text(strings[R.string.back_action]) }
+     TextButton({ screen = settingsOrigin }) { Text(strings[R.string.back_action]) }
      Text(strings[R.string.settings], style = MaterialTheme.typography.headlineMedium)
      LanguageSelector()
      Text(strings[R.string.theme])
      listOf("system" to R.string.system_theme, "light" to R.string.light_theme, "dark" to R.string.dark_theme).forEach { (id, label) ->
       FilterChip(theme == id, { prefs.setTheme(id) }, label = { Text(strings[label]) }, modifier = Modifier.testTag("theme_" + id))
      }
+     HorizontalDivider()
+     Text(strings[R.string.design_preview], style = MaterialTheme.typography.titleMedium)
+     Text(strings[R.string.catalog_note])
+     OutlinedButton({ screen = "catalog" }, Modifier.testTag("open_catalog")) { Text(strings[R.string.components]) }
     }
-    "login" -> LoginScreen(dark, { screen = "register" }, { screen = "catalog" })
+    "login" -> LoginScreen(onRegister = { screen = "register" }, onSettings = { settingsOrigin = "login"; screen = "settings" })
     "register" -> RegistrationScreen { screen = "login" }
-    else -> ComponentCatalog({ screen = "settings" }, { screen = "login" }, { prefs.setTheme(if(dark) "light" else "dark") })
+    else -> ComponentCatalog({ settingsOrigin = "login"; screen = "settings" }, { screen = "login" }, { prefs.setTheme(if(dark) "light" else "dark") })
    }
   }
  }
