@@ -17,4 +17,5 @@ for folder, strings in resources.items():
 for source in (root / 'java').rglob('*.kt'):
     assert not re.search(r'"[^"\n]*[А-Яа-яЁё][^"\n]*"', source.read_text(encoding='utf-8')), f'Embedded Russian copy: {source}'
 print(f'PASS: {len(base)} keys in each of 3 locales; placeholders match; no embedded Russian UI literals.')
-print('Kazakh resources intentionally use temporary English; linguistic approval is still pending.')
+assert any('Қ' in text or 'қ' in text for text in resources['values-kk'].values()), 'Kazakh translation missing'
+print('Kazakh translations are present; terminology review remains a team acceptance task.')

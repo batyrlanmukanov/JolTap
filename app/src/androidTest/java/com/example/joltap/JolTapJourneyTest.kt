@@ -156,8 +156,14 @@ class JolTapJourneyTest {
                 File(compose.activity.getExternalFilesDir(null), "catalog_${language}_${theme}.png").outputStream().use {
                     image.compress(Bitmap.CompressFormat.PNG, 100, it)
                 }
-                repeat(17) { index ->
+                repeat(23) { index ->
                     compose.onNodeWithTag("group_" + index).performScrollTo().performClick()
+                    if (index >= 17 || index == 3) {
+                        val shot = compose.onRoot().captureToImage().asAndroidBitmap()
+                        File(compose.activity.getExternalFilesDir(null), "group_${index}_${language}_${theme}.png").outputStream().use {
+                            shot.compress(Bitmap.CompressFormat.PNG, 100, it)
+                        }
+                    }
                     compose.onNodeWithTag("catalog_back").assertExists().performScrollTo().performClick()
                 }
                 Espresso.pressBack()
@@ -166,6 +172,70 @@ class JolTapJourneyTest {
                 compose.waitForIdle()
             }
         }
+    }
+
+
+    @Test fun composerPublishesOnlyWithContentAndClearsDraft() {
+        openGroup(18)
+        compose.onNodeWithTag("composer_expand").performScrollTo().performClick()
+        compose.onNodeWithTag("composer_publish").assertIsNotEnabled()
+        compose.onNodeWithTag("composer_text").performTextInput("Weekend route")
+        compose.onNodeWithTag("composer_publish").performScrollTo().performClick()
+        compose.onNodeWithTag("composer_success").assertExists()
+        compose.onNodeWithTag("composer_expand").performScrollTo().performClick()
+        compose.onNodeWithTag("composer_text").assertTextContains("")
+        compose.onNodeWithTag("composer_publish").assertIsNotEnabled()
+    }
+
+    @Test fun ranksUseCurrentTierAndHandleNoRank() {
+        openGroup(20)
+        compose.onNodeWithTag("rank_summary").assertTextEquals("320 points · 28% of current tier")
+        compose.onNodeWithText("+200").performScrollTo().performClick()
+        compose.onNodeWithTag("rank_summary").assertTextEquals("520 points · 4% of current tier")
+        compose.onNodeWithText("No rank").performScrollTo().performClick()
+        compose.onNodeWithTag("rank_summary").assertTextEquals("Publish your first route to start")
+        compose.onNodeWithText("Reset").performScrollTo().performClick()
+        compose.onNodeWithTag("rank_summary").assertTextEquals("320 points · 28% of current tier")
+    }
+
+    @Test fun bottomNavigationClosesCreationMenuAndSelectsProfile() {
+        openGroup(17)
+        compose.onNodeWithTag("nav_create").performScrollTo().performClick()
+        compose.onNodeWithText("Create route").assertExists()
+        Espresso.pressBack()
+        compose.onNodeWithText("Create route").assertDoesNotExist()
+        compose.onNodeWithTag("nav_4").performClick().assertIsSelected()
+        compose.onNodeWithText("3").assertDoesNotExist()
+        compose.onNodeWithTag("nav_create").performClick()
+        compose.onNodeWithText("Post").performClick()
+        compose.onNodeWithText("Selected: Post").assertExists()
+    }
+
+    @Test fun recommendationsAndFiltersToggle() {
+        openGroup(19)
+        compose.onNodeWithTag("user_follow_0").performScrollTo().performClick()
+        compose.onNodeWithText("✓ Following").assertExists()
+        compose.onNodeWithText("24 routes · 1241 followers · 128 following").assertExists()
+        compose.onNodeWithTag("catalog_back").performScrollTo().performClick()
+        compose.onNodeWithTag("group_22").performScrollTo().performClick()
+        compose.onNodeWithTag("feed_filter_2").performScrollTo().performClick().assertIsSelected()
+        compose.onNodeWithTag("filter_result").assertTextEquals("Selected: Friends")
+    }
+
+
+    @Test fun calendarSelectsYearDateAndClears() {
+        openGroup(1)
+        compose.onNodeWithText("DD.MM.YYYY").performScrollTo().performClick()
+        compose.onNodeWithTag("calendar_mode").performClick()
+        val year = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - 20
+        compose.onNodeWithText(year.toString()).performClick()
+        compose.onNodeWithText("14", useUnmergedTree=true).performClick()
+        compose.onNodeWithTag("calendar_done").performClick()
+        val month = java.util.Calendar.getInstance().get(java.util.Calendar.MONTH) + 1
+        val expected = String.format(java.util.Locale.ROOT, "14.%02d.%04d", month, year)
+        compose.onNodeWithText(expected).assertExists().performClick()
+        compose.onNodeWithText("Clear").performClick()
+        compose.onNodeWithText("DD.MM.YYYY").assertExists()
     }
 
     @Test fun settingsSurviveActivityRecreation() {

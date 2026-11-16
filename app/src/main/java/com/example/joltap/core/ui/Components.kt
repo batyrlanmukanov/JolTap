@@ -119,28 +119,3 @@ fun ChoiceField(label: String, value: String, options: List<String>, change: (St
     }
 }
 
-@Composable
-fun BirthdayField(value: String, change: (String) -> Unit) {
-    val strings = LocalUiStrings.current
-    val context = LocalContext.current
-    Text(strings[R.string.date_of_birth], fontSize = 14.sp)
-    OutlinedButton(onClick = {
-        val initial = Calendar.getInstance().apply { add(Calendar.YEAR, -20) }
-        if (value.isNotBlank()) {
-            runCatching {
-                SimpleDateFormat("dd.MM.yyyy", Locale.ROOT).apply { isLenient = false }.parse(value)
-            }.getOrNull()?.let { initial.time = it }
-        }
-        DatePickerDialog(context, { _, year, month, day ->
-            change("%02d.%02d.%04d".format(day, month + 1, year))
-        }, initial.get(Calendar.YEAR), initial.get(Calendar.MONTH), initial.get(Calendar.DAY_OF_MONTH)).apply {
-            datePicker.maxDate = System.currentTimeMillis()
-            setButton(DatePickerDialog.BUTTON_NEUTRAL, strings[R.string.clear]) { _, _ -> change("") }
-        }.show()
-    }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp)) {
-        Text(value.ifEmpty { strings[R.string.dd_mm_yyyy] })
-        Spacer(Modifier.weight(1f))
-        Text("▦")
-    }
-}
-

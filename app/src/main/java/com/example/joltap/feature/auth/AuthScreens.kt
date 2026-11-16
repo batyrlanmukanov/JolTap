@@ -111,7 +111,7 @@ fun LoginScreen(onRegister: () -> Unit = {}, onSettings: () -> Unit = {}) {
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(strings[R.string.password], fontSize = 14.sp, modifier = Modifier.weight(1f))
-                        TextButton(onClick = { pendingAction = strings[R.string.password_recovery] }) {
+                        TextButton(onClick = { pendingAction = strings[R.string.password_recovery] }, modifier = Modifier.weight(1.4f)) {
                             Text(strings[R.string.forgot_password])
                         }
                     }

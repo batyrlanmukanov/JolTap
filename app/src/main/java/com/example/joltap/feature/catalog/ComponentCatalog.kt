@@ -16,10 +16,10 @@ import com.example.joltap.core.i18n.*
  BackHandler(selected >= 0) { selected = -1 }
  Page(selected) {
   Row {
-   if(selected >= 0) TextButton({ selected = -1 }, Modifier.testTag("catalog_back")) { Text(strings[R.string.back_action]) }
    Text(strings[R.string.joltap], Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
    TextButton(onSettings, Modifier.testTag("settings")) { Text(strings[R.string.settings]) }
   }
+  if(selected >= 0) TextButton({ selected = -1 }, Modifier.testTag("catalog_back")) { Text(strings[R.string.back_action]) }
   Text(if(selected < 0) strings[R.string.components] else groups[selected], style = MaterialTheme.typography.headlineMedium)
   if(selected < 0) {
    Text(strings[R.string.catalog_note])
@@ -46,6 +46,12 @@ import com.example.joltap.core.i18n.*
     14 -> TooltipsDemo()
     15 -> { PostCard(false); PostCard(true) }
     16 -> RouteCard()
+    17 -> BottomNavigationDemo()
+    18 -> ComposerDemo()
+    19 -> UserCardsDemo()
+    20 -> RankProgressDemo()
+    21 -> CollectionsDemo()
+    22 -> SectionFiltersDemo()
    }
   }
  }

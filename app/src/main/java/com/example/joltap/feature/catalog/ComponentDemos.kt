@@ -33,7 +33,9 @@ import com.example.joltap.data.demo.demoCities
 internal fun groupLabels(strings: UiStrings) = listOf(strings[R.string.header], strings[R.string.date_picker], strings[R.string.buttons], strings[R.string.inputs], strings[R.string.select],
     strings[R.string.checkbox_radio_switch], strings[R.string.chips_and_tags], strings[R.string.avatar], strings[R.string.badges], strings[R.string.tabs], strings[R.string.notifications],
     strings[R.string.dialogs_and_bottom_sheets], strings[R.string.empty_states], strings[R.string.loading_skeletons], strings[R.string.tooltips],
-    strings[R.string.post_card], strings[R.string.route_card])
+    strings[R.string.post_card], strings[R.string.route_card],
+    strings[R.string.bottom_navigation], strings[R.string.composer], strings[R.string.user_cards],
+    strings[R.string.rank_progress], strings[R.string.collections], strings[R.string.section_filters])
 
 @Composable
 fun DemoSection(title: String, content: @Composable ColumnScope.() -> Unit) {
@@ -390,6 +392,7 @@ fun Landscape(modifier: Modifier = Modifier, route: Boolean = false) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PostCard(second: Boolean) {
     val strings = LocalUiStrings.current
@@ -408,7 +411,7 @@ fun PostCard(second: Boolean) {
             else strings[R.string.two_days_in_charyn_camping_by_the_river_sunset_in_the_valley_of_c_b8d986])
         if (!second) TextButton({ expanded = !expanded }) { Text(if (expanded) strings[R.string.collapse] else strings[R.string.more]) }
         Text(if (second) strings[R.string.kolsai_lakes] else strings[R.string.charyn_canyon])
-        Row(Modifier.horizontalScroll(rememberScrollState())) {
+        FlowRow(Modifier.fillMaxWidth()) {
             TextButton({ liked = !liked }) { Text("${if (liked) "♥" else "♡"} ${(if (second) 45 else 128) + if (liked) 1 else 0}") }
             TextButton({ showComments = !showComments }) { Text(strings[R.string.comments]) }
             TextButton({ saved = !saved }) { Text(if (saved) strings[R.string.saved] else strings[R.string.save]) }

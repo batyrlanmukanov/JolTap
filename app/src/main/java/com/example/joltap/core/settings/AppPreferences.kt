@@ -16,6 +16,5 @@ val LocalPreferences = staticCompositionLocalOf<AppPreferences> { error("Prefere
   listOf("ru" to R.string.language_ru, "kk" to R.string.language_kk, "en" to R.string.language_en).forEach { (code, label) ->
    FilterChip(prefs.language == code, { prefs.setLanguage(code) }, label = { Text(strings[label]) }, modifier = Modifier.testTag("language_" + code))
   }
-  if (prefs.language == "kk") Text(strings[R.string.kk_pending])
  }
 }
