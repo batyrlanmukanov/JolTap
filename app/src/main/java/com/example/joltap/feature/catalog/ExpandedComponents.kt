@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.joltap.R
+import com.example.joltap.core.ui.*
 import com.example.joltap.core.i18n.LocalUiStrings
 
 @Composable fun BottomNavigationDemo() {
@@ -38,9 +39,9 @@ import com.example.joltap.core.i18n.LocalUiStrings
  val compact = maxWidth.value / LocalDensity.current.fontScale < 300
  NavigationBar(Modifier.fillMaxWidth(), containerColor=MaterialTheme.colorScheme.surface, windowInsets=WindowInsets(0,0,0,0)) {
   labels.forEachIndexed { index,label ->
-   if(index==2) FloatingActionButton({menu=!menu},Modifier.padding(horizontal=4.dp).size(56.dp).testTag("nav_create"),shape=CircleShape,containerColor=MaterialTheme.colorScheme.primary) { Text(if(menu) "×" else "+") }
+   if(index==2) FloatingActionButton({menu=!menu},Modifier.padding(horizontal=4.dp).size(56.dp).testTag("nav_create"),shape=CircleShape,containerColor=MaterialTheme.colorScheme.primary) { JolIcon(if(menu) JolGlyph.Close else JolGlyph.Plus,color=MaterialTheme.colorScheme.onPrimary) }
    else NavigationBarItem(selected==index,{selected=index;menu=false;if(index==4) unread=false},icon={
-    BadgedBox(badge={if(index==4 && unread) Badge {Text("3")} }) {Text(listOf("⌂","◇","+","☆","○")[index])}
+    BadgedBox(badge={if(index==4 && unread) Badge {Text("3")} }) {JolIcon(listOf(JolGlyph.Home,JolGlyph.Map,JolGlyph.Plus,JolGlyph.Trophy,JolGlyph.Person)[index],color=if(selected==index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)}
    },label=if(compact) null else {{Text(label,style=MaterialTheme.typography.labelSmall)}},colors=NavigationBarItemDefaults.colors(indicatorColor=MaterialTheme.colorScheme.secondaryContainer),modifier=Modifier.testTag("nav_$index").semantics{contentDescription=label})
   }
  }
@@ -74,15 +75,16 @@ import com.example.joltap.core.i18n.LocalUiStrings
  var follows by rememberSaveable { mutableStateOf(listOf<Int>()) }
  var profile by rememberSaveable { mutableStateOf(false) }
  DemoSection("Aigerim Nazarova") {
-  Text("@aigerim.travels")
+  Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) { Avatar("AN",56,true); Text("@aigerim.travels") }
   Text(s[R.string.rank_explorer]); LinearProgressIndicator(progress={.28f},modifier=Modifier.fillMaxWidth())
-  Text(s.format(R.string.rank_points,320,28))
-  Text(s.format(R.string.profile_stats,1240+follows.size))
+  Text(s.format(R.string.remaining_rank,320,500,180))
+  Text(s.format(R.string.profile_stats,1240,128+follows.size))
   OutlinedButton({profile=!profile}) {Text(s[R.string.my_profile])}
   if(profile) Text(s.format(R.string.demo_selected,"@aigerim.travels"))
  }
  listOf("Daniyar S.","Madina K.","Timur B.").forEachIndexed { index,name ->
   DemoSection(name) {
+   Avatar(listOf("DS","MK","TB")[index],40,index==0)
    Text(s[listOf(R.string.rank_legend,R.string.rank_explorer,R.string.rank_beginner)[index]])
    OutlinedButton({follows=if(index in follows) follows-index else follows+index},Modifier.testTag("user_follow_$index")) {Text(s[if(index in follows) R.string.following else R.string.follow])}
   }
@@ -104,14 +106,27 @@ import com.example.joltap.core.i18n.LocalUiStrings
  }
  TextButton({points=-1}) {Text(s[R.string.no_rank])}
  TextButton({points=320}) {Text(s[R.string.reset_demo])}
+ Text(s[R.string.sample_count],style=MaterialTheme.typography.titleMedium)
+ listOf(10,150,320,700,1200).forEachIndexed {i,sample ->
+  DemoSection(s[ranks[i]]) {
+   val fraction=if(i==4)1f else (sample-thresholds[i]).toFloat()/(thresholds[i+1]-thresholds[i])
+   LinearProgressIndicator(progress={fraction},modifier=Modifier.fillMaxWidth().height(8.dp))
+   Text(if(i==4)s[R.string.maximum_rank] else s.format(R.string.remaining_rank,sample,thresholds[i+1],thresholds[i+1]-sample))
+  }
+ }
+
 }
 
 @Composable private fun Landscape(index: Int) {
  val forest=MaterialTheme.colorScheme.primary
  Canvas(Modifier.fillMaxWidth().height(120.dp)) {
   drawRect(Color(0xFFFFF1D7)); drawCircle(Color(0xFFF5B343),size.width*.1f,Offset(size.width*.76f,size.height*.25f))
+  if(index%2==1) {
+   repeat(5) { tree -> val x=size.width*(.1f+tree*.2f); drawLine(Color(0xFF2C483D),Offset(x,size.height*.45f),Offset(x,size.height),8f); drawOval(forest,Offset(x-20f,size.height*.15f+(tree%2)*15f),androidx.compose.ui.geometry.Size(40f,size.height*.65f)) }
+  } else {
   drawPath(Path().apply {moveTo(0f,size.height);lineTo(size.width*.35f,size.height*.18f);lineTo(size.width*.8f,size.height);close()},Color(0xFF292141))
   drawPath(Path().apply {moveTo(size.width*.2f,size.height);lineTo(size.width*.72f,size.height*(.4f+(index%2)*.1f));lineTo(size.width,size.height);close()},forest)
+  }
  }
 }
 

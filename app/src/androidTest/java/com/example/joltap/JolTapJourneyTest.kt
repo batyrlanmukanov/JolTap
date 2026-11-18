@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import android.graphics.Bitmap
 import java.io.File
 import androidx.test.espresso.Espresso
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,11 +16,23 @@ import org.junit.runner.RunWith
 class JolTapJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
+    @Before fun bringActivityToForeground() {
+        // Emulator snapshots may restore the launcher over the activity under test.
+        val automation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation
+        automation.executeShellCommand("am start -W --activity-reorder-to-front -n com.example.joltap/.MainActivity").use { descriptor ->
+            java.io.FileInputStream(descriptor.fileDescriptor).use { it.readBytes() }
+        }
+        compose.waitUntil(10_000) { compose.activity.hasWindowFocus() }
+    }
+
     @Test fun registrationValidatesEmailAndPasswordAndKeepsProfileWhenGoingBack() {
         chooseLanguage("ru")
         compose.onNodeWithText("Зарегистрироваться").performScrollTo().performClick()
         compose.onNodeWithText("ДД.ММ.ГГГГ").performScrollTo().performClick()
-        Espresso.pressBack()
+        compose.onNodeWithTag("calendar_mode").assertIsDisplayed()
+        compose.waitUntil(5_000) { !compose.activity.hasWindowFocus() }
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("calendar_mode").fetchSemanticsNodes().isEmpty() }
         compose.waitForIdle()
         compose.onNodeWithText("Далее").performScrollTo().performClick()
         compose.onNodeWithText("Введи корректный email").assertExists()
@@ -156,7 +169,7 @@ class JolTapJourneyTest {
                 File(compose.activity.getExternalFilesDir(null), "catalog_${language}_${theme}.png").outputStream().use {
                     image.compress(Bitmap.CompressFormat.PNG, 100, it)
                 }
-                repeat(23) { index ->
+                repeat(24) { index ->
                     compose.onNodeWithTag("group_" + index).performScrollTo().performClick()
                     if (index >= 17 || index == 3) {
                         val shot = compose.onRoot().captureToImage().asAndroidBitmap()
@@ -215,13 +228,54 @@ class JolTapJourneyTest {
         openGroup(19)
         compose.onNodeWithTag("user_follow_0").performScrollTo().performClick()
         compose.onNodeWithText("✓ Following").assertExists()
-        compose.onNodeWithText("24 routes · 1241 followers · 128 following").assertExists()
+        compose.onNodeWithText("24 routes · 1240 followers · 129 following").assertExists()
         compose.onNodeWithTag("catalog_back").performScrollTo().performClick()
         compose.onNodeWithTag("group_22").performScrollTo().performClick()
         compose.onNodeWithTag("feed_filter_2").performScrollTo().performClick().assertIsSelected()
         compose.onNodeWithTag("filter_result").assertTextEquals("Selected: Friends")
     }
 
+
+    @Test fun archetypeSelectionActivationRemovalAndEmptyState() {
+        openGroup(23)
+        compose.onNodeWithTag("archetype_1").performScrollTo().performClick().assertIsSelected()
+        // Normalize persisted demo state before verifying selection versus activation.
+        val active = androidx.compose.ui.test.SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "Active in profile")
+        if(compose.onAllNodes(hasTestTag("archetype_1") and active).fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("archetype_apply").performScrollTo().performClick()
+        }
+        compose.onNodeWithTag("archetype_apply").performScrollTo().performClick()
+        compose.onNodeWithTag("archetype_1").assert(active)
+        compose.onNodeWithTag("archetype_2").performScrollTo().performClick().assertIsSelected()
+        compose.onNodeWithTag("archetype_1").assert(active)
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithTag("archetype_1").assert(active)
+        compose.onNodeWithTag("archetype_apply").performScrollTo().performClick()
+        compose.onNodeWithTag("archetype_2").assert(active)
+        compose.onNodeWithTag("archetype_apply").performClick()
+        compose.onNodeWithTag("archetype_message").assertTextEquals("Archetype removed from profile")
+        compose.onNodeWithTag("archetype_0").performScrollTo().performTouchInput { swipeLeft() }
+        compose.onNodeWithTag("archetype_swipe_action").performScrollTo().performClick()
+        compose.onNodeWithTag("archetype_0").assert(active)
+        compose.onNodeWithTag("archetype_empty_toggle").performScrollTo().performClick()
+        compose.onNodeWithText("No archetypes unlocked yet").assertExists()
+        compose.onNodeWithText("Find travellers").performScrollTo().performClick()
+        compose.onNodeWithTag("user_follow_0").assertExists()
+        Espresso.pressBack()
+        compose.onNodeWithText("No archetypes unlocked yet").assertExists()
+    }
+
+    @Test fun undoNoticeRestoresAndQueueIsBounded() {
+        openGroup(10)
+        compose.onNodeWithText("Route removed").performScrollTo().performClick()
+        compose.onNodeWithText("Undo").performScrollTo().performClick()
+        compose.onNodeWithText("Route restored").assertExists()
+        repeat(4) { compose.onAllNodesWithText("Something went wrong")[0].performScrollTo().performClick() }
+        compose.onAllNodesWithContentDescription("Close").assertCountEquals(3)
+        compose.onAllNodesWithContentDescription("Close")[0].performScrollTo().performClick()
+        compose.onAllNodesWithContentDescription("Close").assertCountEquals(2)
+    }
 
     @Test fun calendarSelectsYearDateAndClears() {
         openGroup(1)

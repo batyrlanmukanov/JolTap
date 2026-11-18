@@ -20,6 +20,8 @@ private val typography = Typography(
 @Composable
 fun JolTapPalette(dark: Boolean, content: @Composable () -> Unit) {
     val colors = if (dark) darkColorScheme(
+        surfaceTint=Color(0xFF93B7A7), surfaceContainer=Color(0xFF252220), surfaceContainerHigh=Color(0xFF2F2B28), surfaceContainerHighest=Color(0xFF3A3532),
+        secondary=Color(0xFF93B7A7), tertiary=Color(0xFFF6B448),
         primary = Color(0xFF93B7A7), onPrimary = Color(0xFF1B1917),
         background = Color(0xFF1B1917), surface = Color(0xFF252220),
         onBackground = Color(0xFFF3EFE9), onSurface = Color(0xFFF3EFE9),
@@ -27,6 +29,8 @@ fun JolTapPalette(dark: Boolean, content: @Composable () -> Unit) {
         surfaceVariant = Color(0xFF2F2B28), onSurfaceVariant = Color(0xFFB9B1A7),
         outline = Color(0xFF857C72), outlineVariant = Color(0xFF3A3532), error = Color(0xFFF08A80)
     ) else lightColorScheme(
+        surfaceTint=Color(0xFF2C483D), surfaceContainer=Color(0xFFF3EFE8), surfaceContainerHigh=Color(0xFFECE6DD), surfaceContainerHighest=Color(0xFFE4DDD2),
+        secondary=Color(0xFF416657), tertiary=Color(0xFF8A5900),
         primary = Color(0xFF2C483D), onPrimary = Color.White,
         background = Color(0xFFF3EFE8), surface = Color.White,
         onBackground = Color(0xFF1B1917), onSurface = Color(0xFF1B1917),

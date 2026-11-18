@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
+import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.*
@@ -35,7 +36,7 @@ internal fun groupLabels(strings: UiStrings) = listOf(strings[R.string.header], 
     strings[R.string.dialogs_and_bottom_sheets], strings[R.string.empty_states], strings[R.string.loading_skeletons], strings[R.string.tooltips],
     strings[R.string.post_card], strings[R.string.route_card],
     strings[R.string.bottom_navigation], strings[R.string.composer], strings[R.string.user_cards],
-    strings[R.string.rank_progress], strings[R.string.collections], strings[R.string.section_filters])
+    strings[R.string.rank_progress], strings[R.string.collections], strings[R.string.section_filters], strings[R.string.archetypes])
 
 @Composable
 fun DemoSection(title: String, content: @Composable ColumnScope.() -> Unit) {
@@ -79,66 +80,10 @@ fun HeaderDemo(toggleTheme: () -> Unit) {
 }
 
 @Composable
-fun ButtonsDemo() {
-    val strings = LocalUiStrings.current
-    var message by remember { mutableStateOf("") }
-    val labels = listOf(strings[R.string.sign_in], strings[R.string.cancel], strings[R.string.follow], strings[R.string.new_route_d6c09b], strings[R.string.learn_more], strings[R.string.delete])
-    labels.forEachIndexed { index, label ->
-        DemoSection(label) {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(strings[R.string.default_state], strings[R.string.disabled], strings[R.string.loading]).forEach { state ->
-                    Column {
-                        Text(state, fontSize = 12.sp)
-                        val action = { message = strings.format(R.string.pressed, label) }
-                        val enabled = state == strings[R.string.default_state]
-                        val body: @Composable RowScope.() -> Unit = {
-                            if (state == strings[R.string.loading]) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                            else Text(label)
-                        }
-                        when (index) {
-                            1 -> OutlinedButton(action, enabled = enabled, content = body)
-                            2 -> FilledTonalButton(action, enabled = enabled, content = body)
-                            4 -> TextButton(action, enabled = enabled, content = body)
-                            else -> Button(action, enabled = enabled,
-                                colors = ButtonDefaults.buttonColors(containerColor = when (index) {
-                                    3 -> Color(0xFFF6B448)
-                                    5 -> MaterialTheme.colorScheme.error
-                                    else -> MaterialTheme.colorScheme.primary
-                                }), content = body)
-                        }
-                    }
-                }
-            }
-        }
-    }
-    Text(message)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(52, 44, 36).forEach { size -> Button({ message = "$size dp" }, Modifier.heightIn(min = size.dp)) { Text("$size") } }
-    }
-    FloatingActionButton({ message = strings[R.string.new_route_d6c09b] }, containerColor = Color(0xFFF6B448)) { Text("+", fontSize = 28.sp) }
-}
+fun ButtonsDemo() { ButtonsSpecDemo() }
 
 @Composable
-fun InputsDemo() {
-    val strings = LocalUiStrings.current
-    var name by rememberSaveable { mutableStateOf("") }
-    var nickname by rememberSaveable { mutableStateOf(strings[R.string.aknur_travels_7f53a4]) }
-    var email by rememberSaveable { mutableStateOf(strings[R.string.aknur_mail]) }
-    var password by remember { mutableStateOf("") }
-    var about by rememberSaveable { mutableStateOf(strings[R.string.i_love_mountains_and_long_hiking_trails]) }
-    var search by rememberSaveable { mutableStateOf(strings[R.string.kolsai]) }
-    FormField(strings[R.string.first_name], name, { name = it }, strings[R.string.aknur])
-    FormField(strings[R.string.nickname], nickname, { nickname = it }, "@")
-    Text(strings[R.string.text2_to_64_characters], fontSize = 12.sp)
-    FormField(strings[R.string.email], email, { email = it }, error = !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches())
-    Text(strings[R.string.email_format_validation], fontSize = 12.sp)
-    FormField(strings[R.string.city], "", {}, strings[R.string.choose_a_country_first], enabled = false)
-    FormField(strings[R.string.password], password, { password = it }, password = true)
-    FormField(strings[R.string.about_you], about, { about = it.take(1000) }, multiline = true)
-    Text("${about.length} / 1000", fontSize = 12.sp)
-    FormField(strings[R.string.search], search, { search = it })
-    TextButton({ search = "" }) { Text(strings[R.string.clear_search]) }
-}
+fun InputsDemo() { InputsSpecDemo() }
 
 @Composable
 fun SelectDemo() {
@@ -160,12 +105,15 @@ fun ControlsDemo() {
     var radio by rememberSaveable { mutableStateOf(strings[R.string.followers_only]) }
     var consent by rememberSaveable { mutableStateOf(false) }
     var attempted by remember { mutableStateOf(false) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TriStateCheckbox(when {
-            checked.all { it } -> ToggleableState.On
-            checked.none { it } -> ToggleableState.Off
-            else -> ToggleableState.Indeterminate
-        }, { val value = !checked.all { it }; checked.indices.forEach { checked[it] = value } })
+    val parentState = when {
+        checked.all { it } -> ToggleableState.On
+        checked.none { it } -> ToggleableState.Off
+        else -> ToggleableState.Indeterminate
+    }
+    Row(Modifier.fillMaxWidth().triStateToggleable(parentState, role=Role.Checkbox) {
+        val value = !checked.all { it }; checked.indices.forEach { checked[it] = value }
+    }, verticalAlignment=Alignment.CenterVertically) {
+        TriStateCheckbox(parentState, null)
         Text(strings[R.string.select_all])
     }
     listOf(strings[R.string.my_routes], strings[R.string.saved_places], strings[R.string.reviews]).forEachIndexed { i, title ->
@@ -181,7 +129,7 @@ fun ControlsDemo() {
     }
     listOf(strings[R.string.location_in_routes], strings[R.string.show_maps_in_the_feed], strings[R.string.offline_maps_soon]).forEachIndexed { i, title ->
         var value by rememberSaveable { mutableStateOf(i == 0) }
-        Row(Modifier.fillMaxWidth().toggleable(value, enabled = i != 2, role = Role.Switch, onValueChange = { value = it }), verticalAlignment = Alignment.CenterVertically) { Switch(value, null, enabled = i != 2); Text(title) }
+        Row(Modifier.fillMaxWidth().toggleable(value, enabled = i != 2, role = Role.Switch, onValueChange = { value = it }), verticalAlignment = Alignment.CenterVertically) { Switch(value, null, enabled = i != 2, thumbContent = if(value) {{ JolIcon(JolGlyph.Check,Modifier.size(14.dp),MaterialTheme.colorScheme.primary) }} else null); Text(title) }
     }
 }
 
@@ -196,17 +144,17 @@ fun ChipsDemo() {
             FilterChip(if (label == strings[R.string.all]) selected.isEmpty() else label in selected, {
                 if (label == strings[R.string.all]) selected.clear()
                 else if (label in selected) selected.remove(label) else selected.add(label)
-            }, label = { Text(label) }, enabled = label != strings[R.string.beach])
+            }, label = { Text(label) }, modifier=Modifier.heightIn(min=44.dp), leadingIcon=if(label in selected || (label==strings[R.string.all] && selected.isEmpty())) {{ JolIcon(JolGlyph.Check,Modifier.size(16.dp)) }} else null, enabled = label != strings[R.string.beach])
         }
     }
     Text(strings.format(R.string.selected_filters, selected.size))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        places.toList().forEach { place -> InputChip(true, { places.remove(place) }, label = { Text("$place ×") }) }
+        places.toList().forEach { place -> InputChip(true, { places.remove(place) }, modifier=Modifier.heightIn(min=44.dp).semantics{contentDescription=strings.format(R.string.remove_named,place)}, label = { Text(place) }, trailingIcon={JolIcon(JolGlyph.Close,Modifier.size(16.dp))}, border=if(place==strings[R.string.almtau]) BorderStroke(1.dp,MaterialTheme.colorScheme.error) else null) }
     }
     TextButton({ places.clear(); places.addAll(listOf(strings[R.string.almaty], strings[R.string.charyn], strings[R.string.kolsai], strings[R.string.bishkek], strings[R.string.almtau])) }) { Text(strings[R.string.restore_places]) }
     DemoSection(strings[R.string.charyn_canyon]) {
         Text(strings[R.string.almaty_region_3_hours_from_the_city])
-        Text(strings[R.string.mountains_free_4_8_3_h])
+        FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) { listOf(strings[R.string.mountains],strings[R.string.free],"4.8",strings[R.string.sample_duration]).forEach { tag -> Surface(shape=RoundedCornerShape(8.dp),color=MaterialTheme.colorScheme.surfaceVariant) {Text(tag,Modifier.padding(horizontal=8.dp,vertical=4.dp),style=MaterialTheme.typography.labelMedium)} } }
     }
 }
 
@@ -215,10 +163,10 @@ fun Avatar(initials: String, size: Int, online: Boolean? = null) {
     val strings = LocalUiStrings.current
     Box {
         Box(Modifier.size(size.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
-            contentAlignment = Alignment.Center) { Text(initials, fontSize = (size / 3).sp) }
+            contentAlignment = Alignment.Center) { if(initials.isBlank()) JolIcon(JolGlyph.Person,Modifier.size((size/2).dp)) else Text(initials, fontSize = (size / 3).sp) }
         if (online != null) Box(Modifier.align(Alignment.BottomEnd).size((size / 4).dp)
             .background(if (online) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, CircleShape)
-            .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
+            .border(2.dp, if(online) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.outline, CircleShape)
             .semantics { contentDescription = if (online) strings[R.string.online] else strings[R.string.offline] })
     }
 }
@@ -233,6 +181,12 @@ fun AvatarsDemo() {
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) { Avatar(strings[R.string.ds], 56, true); Avatar(strings[R.string.mk], 56, false) }
+    var profileOpen by remember { mutableStateOf(false) }
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.sizeIn(minWidth=44.dp,minHeight=44.dp).clickable {profileOpen=true}.semantics{contentDescription=strings[R.string.avatar_open]},contentAlignment=Alignment.Center) {Avatar("",40)}
+        Text(strings[R.string.avatar_missing])
+    }
+    if(profileOpen) AlertDialog({profileOpen=false},title={Text(strings[R.string.nav_profile])},text={Text("@aknur.travels")},confirmButton={TextButton({profileOpen=false}){Text(strings[R.string.close])}})
     var expanded by rememberSaveable { mutableStateOf(false) }
     Text(strings[R.string.trip_participants])
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -242,51 +196,13 @@ fun AvatarsDemo() {
 }
 
 @Composable
-fun BadgesDemo() {
-    val strings = LocalUiStrings.current
-    var count by rememberSaveable { mutableIntStateOf(7) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton({ count = 0 }) { Text(strings[R.string.notifications]); Badge { Text(if (count > 99) "99+" else "$count") } }
-        TextButton({ count++ }) { Text("+1") }
-        TextButton({ count += 10 }) { Text("+10") }
-    }
-    DemoSection(strings[R.string.status]) {
-        listOf(strings[R.string.published], strings[R.string.in_review], strings[R.string.draft], strings[R.string.publishing_failed], strings[R.string.hidden]).forEach { Text(it) }
-    }
-    DemoSection(strings[R.string.rank]) {
-        listOf(strings[R.string.beginner], strings[R.string.traveler], strings[R.string.explorer], strings[R.string.guide], strings[R.string.legend]).forEachIndexed { i, title -> Text("${i + 1} / 5  $title") }
-    }
-    var award by rememberSaveable { mutableStateOf(strings[R.string.first_route]) }
-    ChoiceField(strings[R.string.award], award, listOf(strings[R.string.first_route], strings[R.string.text10_places], strings[R.string.mountain_hiker], strings[R.string.text100_likes], strings[R.string.night_guide], strings[R.string.legend])) { award = it }
-    Text(strings.format(R.string.award_sample, award))
-}
+fun BadgesDemo() { BadgesSpecDemo() }
 
 @Composable
-fun TabsDemo() {
-    val strings = LocalUiStrings.current
-    var selected by rememberSaveable { mutableIntStateOf(0) }
-    val names = listOf(strings[R.string.routes], strings[R.string.places], strings[R.string.reviews])
-    TabRow(selected) { names.forEachIndexed { i, title -> Tab(selected == i, { selected = i }, text = { Text(title) }) } }
-    Text(names[selected])
-    Row(Modifier.horizontalScroll(rememberScrollState())) {
-        names.forEachIndexed { i, title -> FilterChip(selected == i, { selected = i }, label = { Text(title) }) }
-    }
-}
+fun TabsDemo() { TabsSpecDemo() }
 
 @Composable
-fun NoticesDemo() {
-    val strings = LocalUiStrings.current
-    var message by remember { mutableStateOf<String?>(null) }
-    listOf(strings[R.string.route_saved], strings[R.string.could_not_load_the_photo], strings[R.string.only_you_can_see_these_changes], strings[R.string.check_your_connection]).forEach { title ->
-        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) {
-            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f))
-                TextButton({ message = title }) { Text(strings[R.string.show]) }
-            }
-        }
-    }
-    message?.let { Snackbar(action = { TextButton({ message = null }) { Text(strings[R.string.close]) } }) { Text(it) } }
-}
+fun NoticesDemo() { NoticesSpecDemo() }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -331,33 +247,14 @@ fun EmptyDemo() {
         Triple(strings[R.string.no_routes_yet], strings[R.string.describe_your_first_trip_with_places_photos_and_a_few_tips_for_fe], strings[R.string.create_route]),
         Triple(strings[R.string.nothing_found], strings[R.string.no_results_for_kolsai_in_winter_check_the_spelling_or_remove_some], strings[R.string.reset_filters]),
         Triple(strings[R.string.no_connection], strings[R.string.the_feed_could_not_load_check_wi_fi_or_mobile_data_and_try_again], strings[R.string.retry])
-    ).forEach { (title, body, action) ->
-        DemoSection(title) { Landscape(Modifier.fillMaxWidth().height(140.dp)); Text(body); MainButton(action) { result = strings.format(R.string.demo, action) } }
+    ).forEachIndexed { index, (title, body, action) ->
+        DemoSection(title) { if(index==0) Landscape(Modifier.fillMaxWidth().height(140.dp)) else Box(Modifier.fillMaxWidth().height(140.dp),contentAlignment=Alignment.Center) {JolIcon(if(index==1) JolGlyph.Search else JolGlyph.Cloud,Modifier.size(80.dp),MaterialTheme.colorScheme.primary)}; Text(body); MainButton(action) { result = strings.format(R.string.demo, action) } }
     }
     Text(result)
 }
 
 @Composable
-fun SkeletonDemo() {
-    val strings = LocalUiStrings.current
-    var loaded by rememberSaveable { mutableStateOf(false) }
-    Row { TextButton({ loaded = false }) { Text(strings[R.string.reload]) }; TextButton({ loaded = true }) { Text(strings[R.string.show_loaded_content]) } }
-    val transition = rememberInfiniteTransition(label = strings[R.string.loading])
-    val opacity by transition.animateFloat(
-        initialValue = 0.35f, targetValue = 0.85f,
-        animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = strings[R.string.shimmer])
-    if (loaded) PostCard(false) else {
-        listOf(strings[R.string.post_card], strings[R.string.route_card], strings[R.string.list_rows], strings[R.string.avatar_with_text]).forEach { label ->
-            DemoSection(label) {
-                Column(Modifier.semantics { contentDescription = strings[R.string.loading] }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(48.dp).background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = opacity), CircleShape))
-                    repeat(3) { Box(Modifier.fillMaxWidth(1f - it * .15f).height(18.dp).background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = opacity), RoundedCornerShape(8.dp))) }
-                    if (label == strings[R.string.post_card] || label == strings[R.string.route_card]) Box(Modifier.fillMaxWidth().height(140.dp).background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = opacity), RoundedCornerShape(12.dp)))
-                }
-            }
-        }
-    }
-}
+fun SkeletonDemo() { SkeletonSpecDemo() }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

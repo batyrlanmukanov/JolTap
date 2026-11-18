@@ -18,6 +18,7 @@ import com.example.joltap.core.design.JolTapPalette
 import com.example.joltap.core.ui.Page
 import com.example.joltap.feature.auth.*
 import com.example.joltap.feature.catalog.ComponentCatalog
+import com.example.joltap.feature.catalog.ArchetypesPanel
 import java.util.Locale
 @Composable fun JolTapApp() {
  val context = LocalContext.current
@@ -31,7 +32,7 @@ import java.util.Locale
  val strings = remember(localized) { UiStrings(localized.resources) }
  var screen by rememberSaveable { mutableStateOf("login") }
  var settingsOrigin by rememberSaveable { mutableStateOf("login") }
- BackHandler(screen != "login") { screen = when(screen) { "settings" -> settingsOrigin; "catalog" -> "settings"; else -> "login" } }
+ BackHandler(screen != "login") { screen = when(screen) { "settings" -> settingsOrigin; "catalog", "archetypes" -> "settings"; else -> "login" } }
  CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides localized.resources.configuration, LocalUiStrings provides strings, LocalPreferences provides prefs) {
   SideEffect {
    (context as? androidx.activity.ComponentActivity)?.let { activity ->
@@ -54,9 +55,11 @@ import java.util.Locale
      HorizontalDivider()
      Text(strings[R.string.design_preview], style = MaterialTheme.typography.titleMedium)
      Text(strings[R.string.catalog_note])
+     OutlinedButton({ screen = "archetypes" }, Modifier.testTag("open_archetypes")) { Text(strings[R.string.archetypes]) }
      OutlinedButton({ screen = "catalog" }, Modifier.testTag("open_catalog")) { Text(strings[R.string.components]) }
     }
     "login" -> LoginScreen(onRegister = { screen = "register" }, onSettings = { settingsOrigin = "login"; screen = "settings" })
+    "archetypes" -> Page { TextButton({ screen = "settings" }) { Text(strings[R.string.back_action]) }; ArchetypesPanel() }
     "register" -> RegistrationScreen { screen = "login" }
     else -> ComponentCatalog({ settingsOrigin = "login"; screen = "settings" }, { screen = "login" }, { prefs.setTheme(if(dark) "light" else "dark") })
    }

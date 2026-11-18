@@ -20,7 +20,7 @@ import com.example.joltap.core.i18n.*
    TextButton(onSettings, Modifier.testTag("settings")) { Text(strings[R.string.settings]) }
   }
   if(selected >= 0) TextButton({ selected = -1 }, Modifier.testTag("catalog_back")) { Text(strings[R.string.back_action]) }
-  Text(if(selected < 0) strings[R.string.components] else groups[selected], style = MaterialTheme.typography.headlineMedium)
+  if(selected != 23) Text(if(selected < 0) strings[R.string.components] else groups[selected], style = MaterialTheme.typography.headlineMedium)
   if(selected < 0) {
    Text(strings[R.string.catalog_note])
    groups.forEachIndexed { index, label ->
@@ -31,18 +31,18 @@ import com.example.joltap.core.i18n.*
    when(selected) {
     0 -> HeaderDemo(toggleTheme)
     1 -> { var date by rememberSaveable { mutableStateOf("") }; BirthdayField(date) { date = it } }
-    2 -> ButtonsDemo()
-    3 -> InputsDemo()
+    2 -> ButtonsSpecDemo()
+    3 -> InputsSpecDemo()
     4 -> SelectDemo()
     5 -> ControlsDemo()
     6 -> ChipsDemo()
     7 -> AvatarsDemo()
-    8 -> BadgesDemo()
-    9 -> TabsDemo()
-    10 -> NoticesDemo()
+    8 -> BadgesSpecDemo()
+    9 -> TabsSpecDemo()
+    10 -> NoticesSpecDemo()
     11 -> ModalsDemo()
     12 -> EmptyDemo()
-    13 -> SkeletonDemo()
+    13 -> SkeletonSpecDemo()
     14 -> TooltipsDemo()
     15 -> { PostCard(false); PostCard(true) }
     16 -> RouteCard()
@@ -52,6 +52,7 @@ import com.example.joltap.core.i18n.*
     20 -> RankProgressDemo()
     21 -> CollectionsDemo()
     22 -> SectionFiltersDemo()
+    23 -> ArchetypesPanel()
    }
   }
  }

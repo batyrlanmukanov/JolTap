@@ -57,17 +57,22 @@ fun Page(scrollKey: Any? = Unit, content: @Composable ColumnScope.() -> Unit) {
 @Composable
 fun FormField(label: String, value: String, change: (String) -> Unit,
               placeholder: String = "", password: Boolean = false, error: Boolean = false,
-              enabled: Boolean = true, multiline: Boolean = false) {
+              enabled: Boolean = true, multiline: Boolean = false,
+              supportingText: String = "", prefix: String = "", success: Boolean = false, forceFocus: Boolean = false) {
     val strings = LocalUiStrings.current
     var visible by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(label, fontSize = 14.sp)
-        OutlinedTextField(value, change, Modifier.fillMaxWidth().semantics { contentDescription = label },
+        OutlinedTextField(value, change, Modifier.fillMaxWidth().then(if(forceFocus) Modifier.border(2.dp,MaterialTheme.colorScheme.primary,RoundedCornerShape(8.dp)) else Modifier).semantics { contentDescription = label },
             placeholder = { Text(placeholder) }, singleLine = !multiline, enabled = enabled,
+            prefix = if(prefix.isNotEmpty()) {{ Text(prefix) }} else null,
+            supportingText = if(supportingText.isNotEmpty()) {{ Text(supportingText, color = if(error) MaterialTheme.colorScheme.error else if(success) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }} else null,
             isError = error, shape = RoundedCornerShape(8.dp),
             colors = OutlinedTextFieldDefaults.colors(
+                errorContainerColor = MaterialTheme.colorScheme.surface,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                focusedContainerColor = MaterialTheme.colorScheme.surface),
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedBorderColor = if(success || forceFocus) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline),
             keyboardOptions = KeyboardOptions(keyboardType = when {
                 password -> KeyboardType.Password
                 label == strings[R.string.email] -> KeyboardType.Email
@@ -76,7 +81,7 @@ fun FormField(label: String, value: String, change: (String) -> Unit,
             visualTransformation = if (password && !visible) PasswordVisualTransformation() else VisualTransformation.None,
             trailingIcon = if (password) {{ TextButton(onClick = { visible = !visible }) {
                 PasswordEye(visible)
-            } }} else null
+            } }} else if(success) {{ JolIcon(JolGlyph.Check,color=MaterialTheme.colorScheme.primary) }} else if(error) {{ Text("!",color=MaterialTheme.colorScheme.error) }} else null
         )
     }
 }
@@ -102,7 +107,8 @@ fun ChoiceField(label: String, value: String, options: List<String>, change: (St
                 singleLine = true, shape = RoundedCornerShape(8.dp),
                 placeholder = { Text(strings[if(enabled) R.string.select_4dd259 else R.string.choose_a_country_first]) },
                 colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    errorContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                     focusedContainerColor = MaterialTheme.colorScheme.surface),
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) })
             ExposedDropdownMenu(expanded && enabled, { expanded = false; query = "" }) {
@@ -111,6 +117,7 @@ fun ChoiceField(label: String, value: String, options: List<String>, change: (St
                     placeholder = { Text(strings[R.string.search]) })
                 options.filter { it.contains(query, ignoreCase = true) }.forEach { option ->
                     DropdownMenuItem(text = { Text(option) },
+                        modifier = Modifier.background(if(option == value) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent),
                         trailingIcon = if(option == value) {{ Text("✓") }} else null,
                         onClick = { change(option); expanded = false; query = "" })
                 }
