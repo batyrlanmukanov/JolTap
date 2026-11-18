@@ -292,6 +292,31 @@ class JolTapJourneyTest {
         compose.onNodeWithText("DD.MM.YYYY").assertExists()
     }
 
+    @Test fun unicodeInputAndDraftSurviveRecreation() {
+        openGroup(11)
+        val route = "Прогулка — Алматы, Ә Ғ Қ Ң Ө Ұ Ү Һ І"
+        compose.onNodeWithText("New route").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Route name").performTextInput(route)
+        compose.onNodeWithContentDescription("Description").performTextInput("Русский текст и қазақша мәтін")
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithContentDescription("Route name").assertTextContains(route)
+        compose.onNodeWithContentDescription("Description").assertTextContains("Русский текст и қазақша мәтін")
+        compose.onNodeWithText("Create").performClick()
+        compose.onNodeWithText("Draft: $route · demo").assertExists()
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithText("Draft: $route · demo").assertExists()
+        compose.onNodeWithText("New route").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Route name").assertTextContains(route)
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithTag("catalog_back").performScrollTo().performClick()
+        compose.onNodeWithTag("group_18").performScrollTo().performClick()
+        compose.onNodeWithTag("composer_expand").performScrollTo().performClick()
+        compose.onNodeWithTag("composer_text").performTextInput("Путешествие в Алматы. Қазақша мәтін!")
+        compose.onNodeWithTag("composer_text").assertTextContains("Путешествие в Алматы. Қазақша мәтін!")
+        compose.onNodeWithTag("composer_publish").performScrollTo().performClick()
+        compose.onNodeWithTag("composer_success").assertExists()
+    }
+
     @Test fun settingsSurviveActivityRecreation() {
         chooseLanguage("en")
         compose.onNodeWithTag("settings").performScrollTo().performClick()

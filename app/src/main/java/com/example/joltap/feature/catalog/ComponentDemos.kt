@@ -208,11 +208,11 @@ fun NoticesDemo() { NoticesSpecDemo() }
 @Composable
 fun ModalsDemo() {
     val strings = LocalUiStrings.current
-    var modal by remember { mutableStateOf("") }
+    var modal by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
-    var result by remember { mutableStateOf("") }
+    var result by rememberSaveable { mutableStateOf("") }
     MainButton(strings[R.string.delete_route]) { modal = "delete" }
     MainButton(strings[R.string.new_route_d6c09b]) { modal = "new" }
     MainButton(strings[R.string.actions]) { modal = "sheet" }
@@ -223,7 +223,7 @@ fun ModalsDemo() {
             dismissButton = { TextButton({ modal = "" }) { Text(strings[R.string.cancel]) } },
             confirmButton = { TextButton({ result = strings[R.string.demo_route_deleted]; modal = "" }) { Text(strings[R.string.delete], color = MaterialTheme.colorScheme.error) } })
         "new" -> AlertDialog(onDismissRequest = { modal = "" }, title = { Text(strings[R.string.new_route_d6c09b]) },
-            text = { Column { FormField(strings[R.string.route_name], name, { name = it; error = false }, error = error)
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) { FormField(strings[R.string.route_name], name, { name = it; error = false }, error = error)
                 if (error) Text(strings[R.string.enter_a_name], color = MaterialTheme.colorScheme.error)
                 FormField(strings[R.string.description], description, { description = it }, multiline = true) } },
             dismissButton = { TextButton({ modal = "" }) { Text(strings[R.string.cancel]) } },
