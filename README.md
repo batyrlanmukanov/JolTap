@@ -1,16 +1,16 @@
 # JolTap — Android, ТЗ №1
 
 Kotlin + Jetpack Compose + Material 3. minSdk 24, compile/target SDK 36.
-Рабочий проект: `C:\Users\user\AndroidStudioProjects\JolTap`.
-Репозиторий: https://github.com/batyrlanmukanov/JolTap, ветка `codex/tz1-foundation`.
-Копии в Documents/Codex/outputs не являются основным проектом.
+
+Репозиторий: https://github.com/batyrlanmukanov/JolTap
+
 
 ## Запуск
 
 1. Открыть рабочую папку в Android Studio и дождаться Gradle Sync.
 2. Выбрать встроенный JDK Android Studio, установить SDK 36.
 3. Запустить эмулятор с достаточным свободным местом, выбрать конфигурацию `app` и Run.
-4. Первый экран — вход. Внизу переход к регистрации. Каталог спрятан в Настройки → Проверка дизайна → Компоненты.
+4. Первый экран - вход. Внизу переход к регистрации. Каталог спрятан в Настройки → Проверка дизайна → Компоненты.
 
 Сборка: `./gradlew assembleDebug`. Проверки: `./gradlew lintDebug testDebugUnitTest connectedDebugAndroidTest`.
 Для первой загрузки зависимостей нужен интернет. `local.properties` содержит локальный SDK и не хранится в Git.
